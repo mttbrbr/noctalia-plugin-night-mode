@@ -1,0 +1,26 @@
+id = "mttbrbr/night-mode"
+name = "Modalità notte"
+version = "1.0.0"
+plugin_api = 26
+author = "mttbrbr"
+license = "MIT"
+dependencies = []
+tags = ["display", "nightlight"]
+icon = "moon"
+description = "Temperatura colore, controllo manuale e routine solare o personalizzata su tutti i monitor."
+
+[[widget]]
+id = "widget"
+entry = "widget.luau"
+
+[[shortcut]]
+id = "night"
+entry = "shortcut.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 470
+height = 620
+placement = "floating"
+position = "center"
