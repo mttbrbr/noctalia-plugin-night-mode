@@ -7,25 +7,41 @@ local temperature = 4000
 local function section(title, child)
     return ui.column({ gap = 6 }, { ui.label({ text = title, color = "on_surface_variant" }), child })
 end
-local function apply(changes)
+local function apply(changes, enable, okText)
     if busy then return end
-    busy = true
-    control.apply(changes, function(ok)
+    local function finished(ok)
         busy = false
-        message = if ok then "Impostazioni salvate." else "Salvataggio non riuscito: controlla la notifica."
+        message = if ok then (okText or "Impostazioni salvate.") else "Salvataggio non riuscito: controlla la notifica."
         render()
-    end)
+    end
+    -- enable: turn the service on in schedule mode, in the same write as changes.
+    busy = true
+    local pending = if enable then control.mode(true, false, changes, finished) else control.apply(changes, finished)
+    if not pending then busy = false end
     render()
+end
+-- Also runs at load: since Noctalia 5.8 the entry reloads when a setting it reads changes.
+local function load()
+    temperature = math.clamp(tonumber(control.get("nightlight.temperature_night")) or 4000, 1500, 6400)
+    -- Unset schedule keys read back as nil or "": both mean "use the defaults".
+    local sunset, sunrise = control.get("location.sunset"), control.get("location.sunrise")
+    startTime = if type(sunset) == "string" and sunset ~= "" then sunset else "20:00"
+    endTime = if type(sunrise) == "string" and sunrise ~= "" then sunrise else "07:00"
 end
 local function validTime(value)
     local h, m = string.match(value, "^(%d%d):(%d%d)$")
     return h ~= nil and tonumber(h) < 24 and tonumber(m) < 60
 end
 function render()
-    local enabled = control.on()
-    local forced = control.get("nightlight.force") == true
+    local state = control.state()
     local custom = control.get("location.custom_schedule") == true
-    local status = if not enabled then "Spenta" elseif forced then "Accesa manualmente" elseif custom then "Routine a orari" else "Dal tramonto all’alba"
+    local status = if state.enabled ~= true then "Spenta"
+        elseif state.force == true then "Accesa manualmente"
+        elseif custom then "Routine a orari"
+        else "Dal tramonto all’alba"
+    if state.enabled == true and state.force ~= true then
+        status ..= if state.active == true then " · filtro attivo" else " · in attesa della notte"
+    end
     panel.render(ui.column({ gap = 14, flexGrow = 1 }, {
         ui.row({ justify = "space_between" }, {
             ui.label({ text = "Modalità notte", fontSize = 20, fontWeight = "bold" }),
@@ -37,11 +53,11 @@ function render()
                 ui.button({ text = "Accendi / spegni", onClick = function()
                     if busy then return end
                     busy = true
-                    control.toggle(function() busy = false; render() end)
+                    if not control.toggle(function() busy = false; render() end) then busy = false end
                     render()
                 end }),
                 ui.button({ text = "Riprendi routine", onClick = function()
-                    apply({ { "nightlight.enabled", true }, { "nightlight.force", false } })
+                    apply({}, true)
                 end }),
             }),
             section("Temperatura: " .. tostring(temperature) .. " K · meno Kelvin = più caldo", ui.column({ gap = 6 }, {
@@ -51,12 +67,16 @@ function render()
                 end }),
                 ui.button({ text = "Applica temperatura", onClick = function()
                     -- Keep native day/night validation valid even with a customized day temperature.
-                    apply({ { "nightlight.temperature_day", 6500 }, { "nightlight.temperature_night", temperature } })
+                    -- A runtime override (nightlight-temperature-set) would hide the saved value.
+                    control.clearOverride()
+                    apply({ { "nightlight.temperature_day", 6500 }, { "nightlight.temperature_night", temperature } }, false,
+                        if control.filtering() then "Temperatura applicata."
+                        else "Temperatura salvata: il filtro è spento ora, accendilo per vederla.")
                 end }),
             })),
             section("Routine", ui.column({ gap = 8 }, {
                 ui.button({ text = "Usa tramonto e alba", onClick = function()
-                    apply({ { "location.custom_schedule", false }, { "nightlight.enabled", true }, { "nightlight.force", false } })
+                    apply({ { "location.custom_schedule", false } }, true)
                 end }),
                 ui.row({ gap = 8 }, {
                     ui.input({ key = "start", value = startTime, placeholder = "Inizio HH:MM", onChange = function(v) startTime = v end }),
@@ -68,7 +88,7 @@ function render()
                         render()
                         return
                     end
-                    apply({ { "location.sunset", startTime }, { "location.sunrise", endTime }, { "location.custom_schedule", true }, { "nightlight.enabled", true }, { "nightlight.force", false } })
+                    apply({ { "location.sunset", startTime }, { "location.sunrise", endTime }, { "location.custom_schedule", true } }, true)
                 end }),
             })),
             ui.label({ text = "La routine usa la posizione e gli orari globali di Noctalia: influenza anche il tema automatico. La transizione nativa dura un’ora, centrata sull’orario scelto." }),
@@ -80,10 +100,9 @@ function render()
     }))
 end
 function onOpen()
-    temperature = tonumber(control.get("nightlight.temperature_night")) or 4000
-    startTime = control.get("location.sunset") or "20:00"
-    endTime = control.get("location.sunrise") or "07:00"
+    load()
     render()
 end
 function update() render() end
+load()
 noctalia.setUpdateInterval(1000)

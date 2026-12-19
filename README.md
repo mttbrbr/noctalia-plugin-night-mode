@@ -1,6 +1,6 @@
 # Night Mode for Noctalia
 
-A **Noctalia v5** plugin (developed with v5.4.1), based on the official Luau example. This is not a QML plugin for Noctalia Shell v4. The current plugin interface is in Italian.
+A **Noctalia v5** plugin (developed with v5.4.1, updated for v5.8), based on the official Luau example. This is not a QML plugin for Noctalia Shell v4. The current plugin interface is in Italian.
 
 - Adjustable color temperature from 1500 to 6400 K, with an Apply button to avoid continuous settings writes while dragging the slider.
 - Persistent manual on/off controls; “Riprendi routine” (Resume schedule) restores scheduled operation.
@@ -10,7 +10,7 @@ A **Noctalia v5** plugin (developed with v5.4.1), based on the official Luau exa
 
 ## Requirements
 
-- Noctalia v5 with plugin API 26 or newer (verified on v5.4.1).
+- Noctalia v5.8 or newer (verified on v5.8.0). On/off uses the native `noctalia.nightlight` API for an immediate effect and also saves the settings, so the state survives restarts.
 - A Wayland session and compositor with gamma control support.
 - Git to download the project; Python 3 and Luau are only needed for tests.
 
@@ -78,6 +78,6 @@ luau-compile control.luau panel.luau shortcut.luau widget.luau
 python3 tests/run.py /path/to/luau
 ```
 
-Tests with mocked APIs cover manual toggling, IPC failures, time validation, overnight scheduling, solar mode selection, and temperature changes. Visual verification and monitor hotplug testing require an active Noctalia session.
+Tests with mocked APIs (including TOML parsing of `config-set` values, so unquoted strings fail as they do in Noctalia) cover manual toggling, IPC failures, time validation, overnight scheduling, solar mode selection, resuming the schedule, and temperature changes. Visual verification and monitor hotplug testing require an active Noctalia session.
 
 References: [official example](https://github.com/noctalia-dev/official-plugins/tree/main/example), [Night Light](https://docs.noctalia.dev/noctalia/services/night-light/), [Location](https://docs.noctalia.dev/noctalia/services/location/), [plugin installation](https://docs.noctalia.dev/noctalia/plugins/).
