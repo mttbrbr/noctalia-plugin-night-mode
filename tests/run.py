@@ -77,27 +77,27 @@ runtime.enabled = false; runtime.force = false
 onOpen()
 find("start", "input").onChange("25:00")
 local before = writes
-find("Usa questi orari", "button").onClick()
+find("Use these times", "button").onClick()
 assert(writes == before and not settings["location.custom_schedule"])
 find("start", "input").onChange("22:30")
 find("end", "input").onChange("06:15")
 before = writes
-find("Usa questi orari", "button").onClick()
+find("Use these times", "button").onClick()
 assert(writes == before + 1, "schedule must be written in one process")
 assert(settings["location.custom_schedule"] == true)
 assert(settings["location.sunset"] == "22:30" and settings["location.sunrise"] == "06:15")
 assert(settings["nightlight.enabled"] and not settings["nightlight.force"])
-find("Usa tramonto e alba", "button").onClick()
+find("Use sunset and sunrise", "button").onClick()
 assert(settings["location.custom_schedule"] == false)
 settings["nightlight.force"] = true
-find("Riprendi routine", "button").onClick()
+find("Resume schedule", "button").onClick()
 assert(settings["nightlight.enabled"] and not settings["nightlight.force"])
 local function slider(node)
  if node.kind == "slider" then return node.props end
  for _, child in node.children do local result = slider(child); if result then return result end end
 end
 slider(tree).onChange("1500")
-find("Applica temperatura", "button").onClick()
+find("Apply temperature", "button").onClick()
 assert(settings["nightlight.temperature_night"] == 1500 and settings["nightlight.temperature_day"] == 6500)
 print("PASS: manual toggle, IPC failure, invalid times, overnight routine, solar mode, resume, temperature")
 '''

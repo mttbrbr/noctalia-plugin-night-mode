@@ -8,7 +8,7 @@
 -- do not touch settings.toml), so on/off uses both.
 local M = {}
 local busy = false
-local NAME = "Modalità notte"
+local NAME = "Night mode"
 local nl = noctalia.nightlight
 function M.get(key)
     return noctalia.getSetting(key)
@@ -77,13 +77,13 @@ function M.apply(changes, done)
         busy = false
         local ok = result.exitCode == 0 and not result.timedOut
         if not ok then
-            noctalia.notifyError(NAME, "Impossibile salvare le impostazioni: " .. tostring(result.stderr))
+            noctalia.notifyError(NAME, "Could not save the settings: " .. tostring(result.stderr))
         end
         if done then done(ok) end
     end)
     if not started then
         busy = false
-        noctalia.notifyError(NAME, "Impossibile avviare noctalia msg.")
+        noctalia.notifyError(NAME, "Could not start noctalia msg.")
         if done then done(false) end
     end
     return started

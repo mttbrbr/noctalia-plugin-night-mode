@@ -1,9 +1,9 @@
 # Night Mode for Noctalia
 
-A **Noctalia v5** plugin (developed with v5.4.1, updated for v5.8), based on the official Luau example. This is not a QML plugin for Noctalia Shell v4. The current plugin interface is in Italian.
+A **Noctalia v5** plugin (developed with v5.4.1, updated for v5.8), based on the official Luau example. This is not a QML plugin for Noctalia Shell v4.
 
 - Adjustable color temperature from 1500 to 6400 K, with an Apply button to avoid continuous settings writes while dragging the slider.
-- Persistent manual on/off controls; “Riprendi routine” (Resume schedule) restores scheduled operation.
+- Persistent manual on/off controls; “Resume schedule” restores scheduled operation.
 - Custom start/end times in HH:MM format, including overnight schedules, or sunset-to-sunrise scheduling.
 - Bar widget, Control Center shortcut, and dedicated panel.
 - Settings saved by the native service and shared with Noctalia’s built-in night light controls.
@@ -64,7 +64,7 @@ The `rm` command removes only the symlink created during installation.
 
 For sunset scheduling, first configure your location in Noctalia settings using manual coordinates, an address, or automatic location. Solar scheduling requires a valid location. The plugin does not automatically enable IP-based location lookup.
 
-Schedules use Noctalia’s **global** settings (`location.sunset`, `location.sunrise`, `location.custom_schedule`), which also affect automatic theme scheduling. Native transitions last one hour, centered on sunrise/sunset or your chosen times. Manual actions apply immediately and remain in effect until you select “Riprendi routine” (Resume schedule). Applying a temperature also sets the neutral daytime temperature to 6500 K.
+Schedules use Noctalia’s **global** settings (`location.sunset`, `location.sunrise`, `location.custom_schedule`), which also affect automatic theme scheduling. Native transitions last one hour, centered on sunrise/sunset or your chosen times. Manual actions apply immediately and remain in effect until you select “Resume schedule”. Applying a temperature also sets the neutral daytime temperature to 6500 K.
 
 Color correction is handled by the native Night Light service on all outputs supporting `wlr-gamma-control`. No wlsunset/hyprsunset processes are needed; other running gamma managers may conflict. Actual support depends on the compositor and drivers and is not guaranteed for every display or HDR setup. The plugin does not simulate the filter with an overlay.
 
