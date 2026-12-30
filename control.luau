@@ -20,7 +20,7 @@ function M.apply(changes, done)
         local started = noctalia.runAsync({ "noctalia", "msg", "config-set", change[1], tostring(change[2]) }, function(result)
             if result.exitCode ~= 0 or result.timedOut then
                 busy = false
-                noctalia.notifyError("Modalità notte", "Impossibile salvare " .. change[1] .. ": " .. result.stderr)
+                noctalia.notifyError("Night mode", "Could not save " .. change[1] .. ": " .. result.stderr)
                 if done then done(false) end
             else
                 nextChange(index + 1)
@@ -28,7 +28,7 @@ function M.apply(changes, done)
         end)
         if not started then
             busy = false
-            noctalia.notifyError("Modalità notte", "Impossibile avviare noctalia msg.")
+            noctalia.notifyError("Night mode", "Could not start noctalia msg.")
             if done then done(false) end
         end
     end

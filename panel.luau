@@ -12,7 +12,7 @@ local function apply(changes)
     busy = true
     control.apply(changes, function(ok)
         busy = false
-        message = if ok then "Impostazioni salvate." else "Salvataggio non riuscito: controlla la notifica."
+        message = if ok then "Settings saved." else "Could not save: check the notification."
         render()
     end)
     render()
@@ -25,57 +25,57 @@ function render()
     local enabled = control.on()
     local forced = control.get("nightlight.force") == true
     local custom = control.get("location.custom_schedule") == true
-    local status = if not enabled then "Spenta" elseif forced then "Accesa manualmente" elseif custom then "Routine a orari" else "Dal tramonto all’alba"
+    local status = if not enabled then "Off" elseif forced then "On manually" elseif custom then "Custom schedule" else "Sunset to sunrise"
     panel.render(ui.column({ gap = 14, flexGrow = 1 }, {
         ui.row({ justify = "space_between" }, {
-            ui.label({ text = "Modalità notte", fontSize = 20, fontWeight = "bold" }),
+            ui.label({ text = "Night mode", fontSize = 20, fontWeight = "bold" }),
             ui.button({ glyph = "close", onClick = function() panel.close() end }),
         }),
         ui.scroll({ gap = 14, flexGrow = 1 }, {
-            ui.label({ text = status .. " · tutti i monitor compatibili", color = "primary" }),
+            ui.label({ text = status .. " · all compatible monitors", color = "primary" }),
             ui.row({ gap = 10 }, {
-                ui.button({ text = "Accendi / spegni", onClick = function()
+                ui.button({ text = "Turn on / off", onClick = function()
                     if busy then return end
                     busy = true
                     control.toggle(function() busy = false; render() end)
                     render()
                 end }),
-                ui.button({ text = "Riprendi routine", onClick = function()
+                ui.button({ text = "Resume schedule", onClick = function()
                     apply({ { "nightlight.enabled", true }, { "nightlight.force", false } })
                 end }),
             }),
-            section("Temperatura: " .. tostring(temperature) .. " K · meno Kelvin = più caldo", ui.column({ gap = 6 }, {
+            section("Temperature: " .. tostring(temperature) .. " K · fewer Kelvin = warmer", ui.column({ gap = 6 }, {
                 ui.slider({ min = 1500, max = 6400, step = 100, value = temperature, onChange = function(v)
                     temperature = math.clamp(math.floor((tonumber(v) or 4000) / 100) * 100, 1500, 6400)
                     render()
                 end }),
-                ui.button({ text = "Applica temperatura", onClick = function()
+                ui.button({ text = "Apply temperature", onClick = function()
                     -- Keep native day/night validation valid even with a customized day temperature.
                     apply({ { "nightlight.temperature_day", 6500 }, { "nightlight.temperature_night", temperature } })
                 end }),
             })),
-            section("Routine", ui.column({ gap = 8 }, {
-                ui.button({ text = "Usa tramonto e alba", onClick = function()
+            section("Schedule", ui.column({ gap = 8 }, {
+                ui.button({ text = "Use sunset and sunrise", onClick = function()
                     apply({ { "location.custom_schedule", false }, { "nightlight.enabled", true }, { "nightlight.force", false } })
                 end }),
                 ui.row({ gap = 8 }, {
-                    ui.input({ key = "start", value = startTime, placeholder = "Inizio HH:MM", onChange = function(v) startTime = v end }),
-                    ui.input({ key = "end", value = endTime, placeholder = "Fine HH:MM", onChange = function(v) endTime = v end }),
+                    ui.input({ key = "start", value = startTime, placeholder = "Start HH:MM", onChange = function(v) startTime = v end }),
+                    ui.input({ key = "end", value = endTime, placeholder = "End HH:MM", onChange = function(v) endTime = v end }),
                 }),
-                ui.button({ text = "Usa questi orari", onClick = function()
+                ui.button({ text = "Use these times", onClick = function()
                     if not validTime(startTime) or not validTime(endTime) or startTime == endTime then
-                        message = "Inserisci due orari diversi in formato HH:MM (00:00–23:59)."
+                        message = "Enter two different times in HH:MM format (00:00–23:59)."
                         render()
                         return
                     end
                     apply({ { "location.sunset", startTime }, { "location.sunrise", endTime }, { "location.custom_schedule", true }, { "nightlight.enabled", true }, { "nightlight.force", false } })
                 end }),
             })),
-            ui.label({ text = "La routine usa la posizione e gli orari globali di Noctalia: influenza anche il tema automatico. La transizione nativa dura un’ora, centrata sull’orario scelto." }),
-            ui.button({ text = "Configura posizione per il tramonto", onClick = function()
+            ui.label({ text = "The schedule uses Noctalia’s global location and times, so it also affects the automatic theme. The native transition lasts one hour, centered on the chosen time." }),
+            ui.button({ text = "Set location for sunset", onClick = function()
                 noctalia.runAsync({ "noctalia", "msg", "settings-open", "location" })
             end }),
-            ui.label({ text = if busy then "Salvataggio…" else message, color = "on_surface_variant" }),
+            ui.label({ text = if busy then "Saving…" else message, color = "on_surface_variant" }),
         }),
     }))
 end

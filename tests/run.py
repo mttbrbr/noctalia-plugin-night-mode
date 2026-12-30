@@ -54,22 +54,22 @@ assert(errors == 1 and not settings["nightlight.enabled"])
 fail = false
 onOpen()
 find("start", "input").onChange("25:00")
-find("Usa questi orari", "button").onClick()
+find("Use these times", "button").onClick()
 assert(not settings["location.custom_schedule"])
 find("start", "input").onChange("22:30")
 find("end", "input").onChange("06:15")
-find("Usa questi orari", "button").onClick()
+find("Use these times", "button").onClick()
 assert(settings["location.custom_schedule"] == true)
 assert(settings["location.sunset"] == "22:30" and settings["location.sunrise"] == "06:15")
 assert(settings["nightlight.enabled"] and not settings["nightlight.force"])
-find("Usa tramonto e alba", "button").onClick()
+find("Use sunset and sunrise", "button").onClick()
 assert(settings["location.custom_schedule"] == false)
 local function slider(node)
  if node.kind == "slider" then return node.props end
  for _, child in node.children do local result = slider(child); if result then return result end end
 end
 slider(tree).onChange("1500")
-find("Applica temperatura", "button").onClick()
+find("Apply temperature", "button").onClick()
 assert(settings["nightlight.temperature_night"] == 1500 and settings["nightlight.temperature_day"] == 6500)
 print("PASS: manual toggle, IPC failure, invalid times, overnight routine, solar mode, temperature")
 '''

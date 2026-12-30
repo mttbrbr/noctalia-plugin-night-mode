@@ -2,7 +2,7 @@ local control = require("./control.luau")
 function update()
     barWidget.setGlyph(if control.on() then "moon" else "sun")
     barWidget.setText(tostring(control.get("nightlight.temperature_night") or 4000) .. " K")
-    barWidget.setTooltip("Modalità notte: clic per il pannello, clic destro per attivare/disattivare")
+    barWidget.setTooltip("Night mode: click for the panel, right-click to turn on/off")
 end
 function onClick() control.open() end
 function onRightClick() control.toggle(update) end

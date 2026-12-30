@@ -1,5 +1,5 @@
 id = "mttbrbr/night-mode"
-name = "Modalità notte"
+name = "Night mode"
 version = "1.0.0"
 plugin_api = 26
 author = "mttbrbr"
@@ -7,7 +7,7 @@ license = "MIT"
 dependencies = []
 tags = ["display", "nightlight"]
 icon = "moon"
-description = "Temperatura colore, controllo manuale e routine solare o personalizzata su tutti i monitor."
+description = "Color temperature, manual control and a solar or custom schedule on all monitors."
 
 [[widget]]
 id = "widget"
